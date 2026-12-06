@@ -30,4 +30,4 @@ output:
     * basename
 
 ## Author:
-Written by Johnthan G. de Oliveira (W/O. AI)
+Written by Johnthan G. de Oliveira (w/o. AI)
