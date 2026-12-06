@@ -2,7 +2,7 @@
 
 Builds a include/import map of your modules/files.
 
-> ![IMPORTANT]
+> [!IMPORTANT]
 > Currently implemented for lua projects only, plan for more languages in the
 future.
 
@@ -13,7 +13,7 @@ cd imap
 lua5.5 imap.lua ./example # replace with the folder of your project.
 ```
 
-* output: 
+output: 
 ```json
 {
     "foo.lua": ["bar", "baz"],
@@ -30,4 +30,4 @@ lua5.5 imap.lua ./example # replace with the folder of your project.
     * basename
 
 ## Author:
-Written by Johnthan G. de Oliveira (*W/O. AI*)
+Written by Johnthan G. de Oliveira (**W/O. AI**)
