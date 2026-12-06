@@ -1,6 +1,6 @@
 # imap
 
-Builds a include/import map of your modules/files.
+Builds an include/import map of your modules/files.
 
 > [!IMPORTANT]
 > Currently implemented for lua projects only, plan for more languages in the
