@@ -1,11 +1,3 @@
---- Include Map
--- Prints a json map of includes/imports for each file of your project.
---
--- requirements:
--- Lua 5.5
---                                                               (by Johnathan)
---                                                                    (w/o. AI)
-
 --- Shell module
 local sh = {}
 sh.redirect_file = os.tmpname()
