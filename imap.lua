@@ -48,10 +48,18 @@ function dbg.value(t, n)
 	if type(t) == "string" then
 		return string.format("\"%s\"", t)
 	elseif type(t) == "table" then
-		if #t > 0 then
+		-- hack: a empty table is treated as an array, as lua does not differ
+		-- between array and table.
+		local is_list = true
+		for k, v in pairs(t) do
+			if type(k) ~= "number" then
+				is_list = false
+			end
+		end
+		if is_list then
 			return dbg.list(t)
 		else
-			return dbg.table(t)
+			return dbg.table(t, n)
 		end
 	else
 		return tostring(t)
@@ -110,18 +118,28 @@ function str.split_by_lines(s)
 	return s:gmatch("[^\n]*")
 end
 
--- Program
-function main()
-	local extension = ".lua"
-	local directory = arg[1]
-	local include_pattern = "require"
-	local include_map = {}
+-- Table module
+local tbl = {}
 
-	local ok, out = sh.list_files(directory)
-	if not ok then
-		return 1
+function tbl.extend(a, b, override)
+	override = override or false
+	for k, v in pairs(b) do
+		if override then
+			a[k] = v
+		elseif a[k] == nil then
+			a[k] = v
+		end
 	end
-	for path in str.split_by_lines(out) do
+end
+
+-- Program
+function imap_directory(dir, file_filter_pattern)
+	local imap = {}
+	local ok, files = sh.list_files(dir)
+	if not ok then
+		return false, {}
+	end
+	for path in str.split_by_lines(files) do
 		if #path == 0 then
 			goto next_path
 		end
@@ -129,7 +147,13 @@ function main()
 		if not ok then
 			goto next_path
 		end
-		if file_type == "file" and str.contains(path, extension) then
+		if file_type == "file" and str.contains(path, file_filter_pattern) then
+			local ok, key = sh.base_name(path)
+			if not ok then
+				goto next_path
+			end
+			imap[key] = imap[key] or {}
+
 			local ok, src = sh.read_file(path)
 			if not ok then
 				goto next_path
@@ -143,14 +167,31 @@ function main()
 				if not ok then
 					goto next_line
 				end
-				include_map[key] = include_map[key] or {}
-				table.insert(include_map[key], module)
+				table.insert(imap[key], module)
 				::next_line::
+			end
+		elseif file_type == "directory" then
+			if path == dir then
+				goto next_path
+			end
+			local ok, sub_imap = imap_directory(path, file_filter_pattern)
+			if ok then
+				-- fix: handle when sub folder has a file with same name as one
+				-- already visited.
+				tbl.extend(imap, sub_imap)
 			end
 		end
 		::next_path::
 	end
-	print(dbg.table(include_map))
+	return true, imap
+end
+
+function main()
+	local ok, imap = imap_directory(arg[1], ".lua")
+	if not ok then
+		return 1
+	end
+	print(dbg.table(imap))
 end
 
 os.exit(main())
