@@ -123,31 +123,32 @@ function main()
 	end
 	for path in str.split_by_lines(out) do
 		if #path == 0 then
-			goto continue
+			goto next_path
 		end
 		local ok, file_type = sh.file_type(path)
 		if not ok then
-			goto continue
+			goto next_path
 		end
 		if file_type == "file" and str.contains(path, extension) then
 			local ok, src = sh.read_file(path)
 			if not ok then
-				goto continue
+				goto next_path
 			end
 			for line in str.split_by_lines(src) do
 				local module = line:match("require[( ]\"(.*)\"")
 				if module == nil then
-					goto continue
+					goto next_line
 				end
 				local ok, key = sh.base_name(path)
 				if not ok then
-					goto continue
+					goto next_line
 				end
 				include_map[key] = include_map[key] or {}
 				table.insert(include_map[key], module)
+				::next_line::
 			end
 		end
-		::continue::
+		::next_path::
 	end
 	print(dbg.table(include_map))
 end
